@@ -1,0 +1,387 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Honey" targetNamespace="https://mirea.ru/honey">
+  <bpmn:collaboration id="Collaboration_1euwxce">
+    <bpmn:participant id="Participant_095b8ll" name="Фасовка и реализация меда" processRef="Process_Honey"/>
+    <bpmn:participant id="Participant_0x9m8f9" name="Покупатель" processRef="Process_0mrs8jr"/>
+    <bpmn:messageFlow id="Flow_0t99pe1" sourceRef="Participant_0x9m8f9" targetRef="order" name="Заказ"/>
+    <bpmn:messageFlow id="Flow_1f9kf3n" sourceRef="notify" targetRef="Participant_0x9m8f9" name="Уведомление"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Honey" name="Производство, фасовка и реализация мёда" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_0os6wgy" name="Продавец">
+        <bpmn:flowNodeRef>end_no_stock</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>handover</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>end_sale</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>order</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>notify</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_1qlvsar" name="Информационная система">
+        <bpmn:flowNodeRef>stock</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>stock_gate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>sale</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>mass_gate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>end_mass</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>save_pack</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>check_mass</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_0sopx9r" name="Оператор фасовки">
+        <bpmn:flowNodeRef>quality</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>end_reject</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>record</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>plan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>reject</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>pack</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_0pc8j3p" name="Пчеловод">
+        <bpmn:flowNodeRef>harvest</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>transfer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>start</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:sequenceFlow id="f9" sourceRef="check_mass" targetRef="mass_gate" name="М1 — масса рассчитана"/>
+    <bpmn:sequenceFlow id="f8" sourceRef="plan" targetRef="check_mass" name="План фасовки"/>
+    <bpmn:sequenceFlow id="f6" sourceRef="reject" targetRef="end_reject" name="Брак"/>
+    <bpmn:sequenceFlow id="f7" name="Да, допуск есть" sourceRef="quality" targetRef="plan"/>
+    <bpmn:sequenceFlow id="f5" name="Нет, отказ" sourceRef="quality" targetRef="reject"/>
+    <bpmn:sequenceFlow id="f4" sourceRef="record" targetRef="quality" name="Итог контроля"/>
+    <bpmn:sequenceFlow id="f3" sourceRef="transfer" targetRef="record" name="Партия передана"/>
+    <bpmn:sequenceFlow id="f2" sourceRef="harvest" targetRef="transfer" name="Мёд откачан"/>
+    <bpmn:sequenceFlow id="f1" sourceRef="start" targetRef="harvest" name="Мёд созрел"/>
+    <bpmn:exclusiveGateway id="quality" name="Партия допущена?">
+      <bpmn:incoming>f4</bpmn:incoming>
+      <bpmn:outgoing>f5</bpmn:outgoing>
+      <bpmn:outgoing>f7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:manualTask id="transfer" name="Передать партию на фасовку">
+      <bpmn:incoming>f2</bpmn:incoming>
+      <bpmn:outgoing>f3</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:manualTask id="harvest" name="Отобрать и откачать мёд">
+      <bpmn:incoming>f1</bpmn:incoming>
+      <bpmn:outgoing>f2</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:endEvent id="end_reject" name="Партия отклонена">
+      <bpmn:incoming>f6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:startEvent id="start" name="Начало медосбора">
+      <bpmn:outgoing>f1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="record" name="Ввести данные партии и результат контроля">
+      <bpmn:incoming>f3</bpmn:incoming>
+      <bpmn:outgoing>f4</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="stock" name="Проверить остаток продукции">
+      <bpmn:incoming>f14</bpmn:incoming>
+      <bpmn:outgoing>f15</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="stock_gate" name="Товара достаточно?">
+      <bpmn:incoming>f15</bpmn:incoming>
+      <bpmn:outgoing>f16</bpmn:outgoing>
+      <bpmn:outgoing>f18</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="end_no_stock" name="Продажа не выполнена">
+      <bpmn:incoming>f17</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="sale" name="Записать продажу и пересчитать остаток">
+      <bpmn:incoming>f18</bpmn:incoming>
+      <bpmn:outgoing>f19</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="f10" name="Нет, отказ в фасовке" sourceRef="mass_gate" targetRef="end_mass"/>
+    <bpmn:sequenceFlow id="f11" name="Да, масса есть" sourceRef="mass_gate" targetRef="pack"/>
+    <bpmn:sequenceFlow id="f12" sourceRef="pack" targetRef="save_pack" name="Банки готовы"/>
+    <bpmn:sequenceFlow id="f13" sourceRef="save_pack" targetRef="order" name="Товар учтён"/>
+    <bpmn:sequenceFlow id="f14" sourceRef="order" targetRef="stock" name="Запрос"/>
+    <bpmn:sequenceFlow id="f15" sourceRef="stock" targetRef="stock_gate" name="Остаток"/>
+    <bpmn:sequenceFlow id="f16" name="Нет, дефицит" sourceRef="stock_gate" targetRef="notify"/>
+    <bpmn:sequenceFlow id="f18" name="Да, банки в наличии" sourceRef="stock_gate" targetRef="sale"/>
+    <bpmn:sequenceFlow id="f17" sourceRef="notify" targetRef="end_no_stock" name="Отказ"/>
+    <bpmn:sequenceFlow id="f19" sourceRef="sale" targetRef="handover" name="Продажа учтена"/>
+    <bpmn:sequenceFlow id="f20" sourceRef="handover" targetRef="end_sale" name="Заказ выдан"/>
+    <bpmn:exclusiveGateway id="mass_gate" name="Массы достаточно?">
+      <bpmn:incoming>f9</bpmn:incoming>
+      <bpmn:outgoing>f10</bpmn:outgoing>
+      <bpmn:outgoing>f11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="end_mass" name="Фасовка отклонена">
+      <bpmn:incoming>f10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:manualTask id="handover" name="Передать заказ покупателю">
+      <bpmn:incoming>f19</bpmn:incoming>
+      <bpmn:outgoing>f20</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:endEvent id="end_sale" name="Заказ выполнен">
+      <bpmn:incoming>f20</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="plan" name="Указать массу банки, количество и цену">
+      <bpmn:incoming>f7</bpmn:incoming>
+      <bpmn:outgoing>f8</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:manualTask id="reject" name="Изолировать партию">
+      <bpmn:incoming>f5</bpmn:incoming>
+      <bpmn:outgoing>f6</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:manualTask id="pack" name="Расфасовать и маркировать мёд">
+      <bpmn:incoming>f11</bpmn:incoming>
+      <bpmn:outgoing>f12</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:receiveTask id="order" name="Принять заказ покупателя">
+      <bpmn:incoming>f13</bpmn:incoming>
+      <bpmn:outgoing>f14</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:serviceTask id="save_pack" name="Сохранить фасовку">
+      <bpmn:incoming>f12</bpmn:incoming>
+      <bpmn:outgoing>f13</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="check_mass" name="Проверить доступную массу">
+      <bpmn:incoming>f8</bpmn:incoming>
+      <bpmn:outgoing>f9</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sendTask id="notify" name="Сообщить о нехватке">
+      <bpmn:incoming>f16</bpmn:incoming>
+      <bpmn:outgoing>f17</bpmn:outgoing>
+    </bpmn:sendTask>
+  </bpmn:process>
+  <bpmn:process id="Process_0mrs8jr"/>
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1euwxce">
+      <bpmndi:BPMNShape id="Participant_095b8ll_di" bpmnElement="Participant_095b8ll" isHorizontal="true">
+        <dc:Bounds x="30" y="60" width="3068" height="850"/>
+        <bpmndi:BPMNLabel/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_0pc8j3p_di" bpmnElement="Lane_0pc8j3p" isHorizontal="true">
+        <dc:Bounds x="60" y="60" width="3038" height="210"/>
+        <bpmndi:BPMNLabel/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_0sopx9r_di" bpmnElement="Lane_0sopx9r" isHorizontal="true">
+        <dc:Bounds x="60" y="270" width="3038" height="220"/>
+        <bpmndi:BPMNLabel/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_1qlvsar_di" bpmnElement="Lane_1qlvsar" isHorizontal="true">
+        <dc:Bounds x="60" y="490" width="3038" height="210"/>
+        <bpmndi:BPMNLabel/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_0os6wgy_di" bpmnElement="Lane_0os6wgy" isHorizontal="true">
+        <dc:Bounds x="60" y="700" width="3038" height="210"/>
+        <bpmndi:BPMNLabel/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="harvest_di" bpmnElement="harvest">
+        <dc:Bounds x="240" y="130" width="140" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="transfer_di" bpmnElement="transfer">
+        <dc:Bounds x="440" y="130" width="150" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="quality_di" bpmnElement="quality" isMarkerVisible="true">
+        <dc:Bounds x="865" y="325" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="863" y="291" width="54" height="24"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="end_reject_di" bpmnElement="end_reject">
+        <dc:Bounds x="1162" y="422" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1135" y="458" width="90" height="12"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="start_di" bpmnElement="start">
+        <dc:Bounds x="152" y="152" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="142" y="188" width="56" height="24"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0w5g0u4_di" bpmnElement="record">
+        <dc:Bounds x="650" y="310" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="stock_di" bpmnElement="stock">
+        <dc:Bounds x="2247" y="510" width="145" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="stock_gate_di" bpmnElement="stock_gate" isMarkerVisible="true">
+        <dc:Bounds x="2442" y="525" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2436" y="498" width="61" height="24"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="end_no_stock_di" bpmnElement="end_no_stock">
+        <dc:Bounds x="2742" y="822" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2730" y="858" width="60" height="24"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="sale_di" bpmnElement="sale">
+        <dc:Bounds x="2552" y="510" width="155" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="mass_gate_di" bpmnElement="mass_gate" isMarkerVisible="true">
+        <dc:Bounds x="1495" y="555" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1490" y="605" width="61" height="24"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="end_mass_di" bpmnElement="end_mass">
+        <dc:Bounds x="1622" y="562" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1614" y="598" width="52" height="24"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="handover_di" bpmnElement="handover">
+        <dc:Bounds x="2762" y="720" width="150" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="end_sale_di" bpmnElement="end_sale">
+        <dc:Bounds x="2972" y="742" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2950" y="778" width="80" height="12"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0v6a0yl_di" bpmnElement="plan">
+        <dc:Bounds x="969.5" y="310" width="155" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1yuvww1_di" bpmnElement="reject">
+        <dc:Bounds x="946.5" y="410" width="145" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1uv9myq_di" bpmnElement="pack">
+        <dc:Bounds x="1561.5" y="320" width="155" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1gpjv19_di" bpmnElement="order">
+        <dc:Bounds x="2042" y="750" width="150" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_150aa8i_di" bpmnElement="save_pack">
+        <dc:Bounds x="1836" y="510" width="145" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_09klksz_di" bpmnElement="check_mass">
+        <dc:Bounds x="1276" y="540" width="145" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0clpntp_di" bpmnElement="notify">
+        <dc:Bounds x="2546.5" y="810" width="145" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f1_di" bpmnElement="f1">
+        <di:waypoint x="188" y="170"/>
+        <di:waypoint x="240" y="170"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f2_di" bpmnElement="f2">
+        <di:waypoint x="380" y="170"/>
+        <di:waypoint x="410" y="170"/>
+        <di:waypoint x="410" y="170"/>
+        <di:waypoint x="440" y="170"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f3_di" bpmnElement="f3">
+        <di:waypoint x="590" y="170"/>
+        <di:waypoint x="620" y="170"/>
+        <di:waypoint x="620" y="350"/>
+        <di:waypoint x="650" y="350"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f4_di" bpmnElement="f4">
+        <di:waypoint x="810" y="350"/>
+        <di:waypoint x="865" y="350"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f5_di" bpmnElement="f5">
+        <di:waypoint x="890" y="375"/>
+        <di:waypoint x="890" y="440"/>
+        <di:waypoint x="947" y="440"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="906" y="419" width="20" height="12"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f7_di" bpmnElement="f7">
+        <di:waypoint x="915" y="350"/>
+        <di:waypoint x="970" y="350"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="937" y="334" width="13" height="12"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f6_di" bpmnElement="f6">
+        <di:waypoint x="1092" y="440"/>
+        <di:waypoint x="1162" y="440"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f8_di" bpmnElement="f8">
+        <di:waypoint x="1125" y="350"/>
+        <di:waypoint x="1240" y="350"/>
+        <di:waypoint x="1240" y="580"/>
+        <di:waypoint x="1276" y="580"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f9_di" bpmnElement="f9">
+        <di:waypoint x="1421" y="580"/>
+        <di:waypoint x="1495" y="580"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f10_di" bpmnElement="f10">
+        <di:waypoint x="1545" y="580"/>
+        <di:waypoint x="1622" y="580"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1569" y="559" width="20" height="12"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f11_di" bpmnElement="f11">
+        <di:waypoint x="1520" y="555"/>
+        <di:waypoint x="1520" y="360"/>
+        <di:waypoint x="1562" y="360"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1535" y="371" width="13" height="12"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f12_di" bpmnElement="f12">
+        <di:waypoint x="1717" y="360"/>
+        <di:waypoint x="1807" y="360"/>
+        <di:waypoint x="1807" y="550"/>
+        <di:waypoint x="1836" y="550"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f13_di" bpmnElement="f13">
+        <di:waypoint x="1981" y="550"/>
+        <di:waypoint x="2012" y="550"/>
+        <di:waypoint x="2012" y="790"/>
+        <di:waypoint x="2042" y="790"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f14_di" bpmnElement="f14">
+        <di:waypoint x="2192" y="790"/>
+        <di:waypoint x="2219" y="790"/>
+        <di:waypoint x="2219" y="550"/>
+        <di:waypoint x="2247" y="550"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f15_di" bpmnElement="f15">
+        <di:waypoint x="2392" y="550"/>
+        <di:waypoint x="2417" y="550"/>
+        <di:waypoint x="2417" y="550"/>
+        <di:waypoint x="2442" y="550"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f16_di" bpmnElement="f16">
+        <di:waypoint x="2467" y="575"/>
+        <di:waypoint x="2467" y="840"/>
+        <di:waypoint x="2547" y="840"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2480" y="594" width="20" height="12"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f18_di" bpmnElement="f18">
+        <di:waypoint x="2492" y="550"/>
+        <di:waypoint x="2522" y="550"/>
+        <di:waypoint x="2522" y="550"/>
+        <di:waypoint x="2552" y="550"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2523" y="534" width="13" height="12"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f17_di" bpmnElement="f17">
+        <di:waypoint x="2692" y="840"/>
+        <di:waypoint x="2742" y="840"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f19_di" bpmnElement="f19">
+        <di:waypoint x="2707" y="550"/>
+        <di:waypoint x="2734" y="550"/>
+        <di:waypoint x="2734" y="760"/>
+        <di:waypoint x="2762" y="760"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f20_di" bpmnElement="f20">
+        <di:waypoint x="2912" y="760"/>
+        <di:waypoint x="2972" y="760"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_0x9m8f9_di" bpmnElement="Participant_0x9m8f9" isHorizontal="true">
+        <dc:Bounds x="30" y="990" width="3068" height="250"/>
+        <bpmndi:BPMNLabel/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0t99pe1_di" bpmnElement="Flow_0t99pe1">
+        <di:waypoint x="2120" y="989"/>
+        <di:waypoint x="2120" y="830"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1f9kf3n_di" bpmnElement="Flow_1f9kf3n">
+        <di:waypoint x="2619" y="870"/>
+        <di:waypoint x="2619" y="990"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
